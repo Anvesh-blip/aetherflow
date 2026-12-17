@@ -1,0 +1,43 @@
+[
+    {
+        "id": "HUB001",
+        "name": "Community Hall A",
+        "latitude": 17.39,
+        "longitude": 78.48,
+        "available_capacity": 2,
+        "is_open": true,
+        "accessible": true,
+        "facilities": [
+            "seating",
+            "water",
+            "blanket"
+        ]
+    },
+    {
+        "id": "HUB002",
+        "name": "Community Hall B",
+        "latitude": 17.41,
+        "longitude": 78.49,
+        "available_capacity": 1,
+        "is_open": true,
+        "accessible": false,
+        "facilities": [
+            "seating",
+            "water"
+        ]
+    },
+    {
+        "id": "HUB003",
+        "name": "Community Hall C",
+        "latitude": 17.38,
+        "longitude": 78.47,
+        "available_capacity": 2,
+        "is_open": true,
+        "accessible": true,
+        "facilities": [
+            "seating",
+            "water",
+            "blanket"
+        ]
+    }
+]

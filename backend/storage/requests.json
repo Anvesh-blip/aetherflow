@@ -1,0 +1,53 @@
+[
+    {
+        "id": "REQ001",
+        "latitude": 17.385,
+        "longitude": 78.4867,
+        "urgency": "high",
+        "accessibility_required": true,
+        "required_facilities": [
+            "seating",
+            "water"
+        ],
+        "preferred_facilities": [
+            "blanket"
+        ]
+    },
+    {
+        "id": "REQ002",
+        "latitude": 17.4,
+        "longitude": 78.48,
+        "urgency": "medium",
+        "accessibility_required": false,
+        "required_facilities": [
+            "water"
+        ],
+        "preferred_facilities": []
+    },
+    {
+        "id": "REQ003",
+        "latitude": 17.37,
+        "longitude": 78.5,
+        "urgency": "low",
+        "accessibility_required": false,
+        "required_facilities": [
+            "seating"
+        ],
+        "preferred_facilities": [
+            "blanket"
+        ]
+    },
+    {
+        "id": "REQ004",
+        "latitude": 17.395,
+        "longitude": 78.475,
+        "urgency": "high",
+        "accessibility_required": false,
+        "required_facilities": [
+            "water"
+        ],
+        "preferred_facilities": [
+            "blanket"
+        ]
+    }
+]
