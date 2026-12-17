@@ -169,10 +169,54 @@ def optimize_assignments(requests, hubs):
                 "status": "unassigned",
             })
 
+
+    # Calculate optimization metrics.
+    total_distance = round(
+        sum(item["distance_km"] for item in assignments),
+        2,
+    )
+
+    assignment_rate = (
+        round((len(assignments) / total_requests) * 100, 2)
+        if total_requests > 0
+        else 0
+    )
+
+    # Calculate utilization for each hub.
+    hub_utilization = []
+
+    for hub in hubs:
+        assigned_count = sum(
+            1
+            for item in assignments
+            if item["hub_id"] == hub["id"]
+        )
+
+        capacity = hub["available_capacity"]
+
+        utilization_percent = (
+            round((assigned_count / capacity) * 100, 2)
+            if capacity > 0
+            else None
+        )
+
+        hub_utilization.append({
+            "hub_id": hub["id"],
+            "hub_name": hub["name"],
+            "capacity": capacity,
+            "assigned_count": assigned_count,
+            "utilization_percent": utilization_percent,
+        })
+
     return {
         "assignments": assignments,
         "unassigned": unassigned,
         "total_requests": total_requests,
         "assigned_count": len(assignments),
         "unassigned_count": len(unassigned),
+        "metrics": {
+            "assignment_rate": assignment_rate,
+            "total_distance_km": total_distance,
+            "hub_utilization": hub_utilization,
+        },
     }

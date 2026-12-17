@@ -82,3 +82,51 @@ def test_insufficient_capacity():
 
     assert result["assigned_count"] == 1
     assert result["unassigned_count"] == 1
+
+
+def test_assignment_rate_metric():
+    requests = [
+        create_request("REQ001"),
+        create_request("REQ002"),
+    ]
+    hubs = [create_hub(capacity=1)]
+
+    result = optimize_assignments(requests, hubs)
+
+    assert result["metrics"]["assignment_rate"] == 50.0
+
+
+def test_total_distance_metric():
+    requests = [create_request()]
+    hubs = [create_hub()]
+
+    result = optimize_assignments(requests, hubs)
+
+    expected_distance = result["assignments"][0]["distance_km"]
+
+    assert result["metrics"]["total_distance_km"] == expected_distance
+
+
+def test_hub_utilization_metric():
+    requests = [
+        create_request("REQ001"),
+        create_request("REQ002"),
+    ]
+    hubs = [create_hub(capacity=4)]
+
+    result = optimize_assignments(requests, hubs)
+
+    utilization = result["metrics"]["hub_utilization"][0]
+
+    assert utilization["capacity"] == 4
+    assert utilization["assigned_count"] == 2
+    assert utilization["utilization_percent"] == 50.0
+
+
+def test_zero_requests_metrics():
+    result = optimize_assignments([], [create_hub()])
+
+    assert result["total_requests"] == 0
+    assert result["metrics"]["assignment_rate"] == 0
+    assert result["metrics"]["total_distance_km"] == 0
+
