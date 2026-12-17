@@ -1,3 +1,4 @@
+import logging
 import json
 from pathlib import Path
 from fastapi import FastAPI, HTTPException
@@ -9,6 +10,7 @@ from backend.data.sample_data import (
     REQUESTS as SAMPLE_REQUESTS,
     HUBS as SAMPLE_HUBS,
 )
+logger = logging.getLogger(__name__)
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 STORAGE_DIR = BASE_DIR / "storage"
@@ -192,10 +194,11 @@ def update_hub(hub_id: str, updates: HubUpdate):
 def run_optimization():
     try:
         return optimize_assignments(REQUESTS, HUBS)
-    except Exception as error:
+    except Exception:
+        logger.exception("AETHERFLOW optimization failed")
         raise HTTPException(
             status_code=500,
-            detail=str(error),
+            detail="Optimization failed. Please try again later.",
         )
 
 
@@ -217,8 +220,9 @@ def simulate_disruption(hub_id: str):
 
     try:
         return optimize_assignments(REQUESTS, updated_hubs)
-    except Exception as error:
+    except Exception:
+        logger.exception("AETHERFLOW disruption simulation failed")
         raise HTTPException(
             status_code=500,
-            detail=str(error),
+            detail="Disruption simulation failed. Please try again later.",
         )
