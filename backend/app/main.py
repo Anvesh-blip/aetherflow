@@ -54,6 +54,10 @@ class HubCreate(BaseModel):
     accessible: bool = False
     facilities: list[str] = []
 
+class HubUpdate(BaseModel):
+    is_open: bool | None = None
+    available_capacity: int | None = Field(default=None, ge=0)
+
 
 app = FastAPI(
     title="AETHERFLOW API",
@@ -113,6 +117,31 @@ def add_hub(hub: HubCreate):
         "message": "Hub added successfully",
         "hub": new_hub,
     }
+
+@app.patch("/hubs/{hub_id}")
+def update_hub(hub_id: str, updates: HubUpdate):
+    for hub in HUBS:
+        if hub["id"] == hub_id:
+            update_data = updates.model_dump(exclude_unset=True)
+
+            if not update_data:
+                raise HTTPException(
+                    status_code=400,
+                    detail="No update fields provided",
+                )
+
+            hub.update(update_data)
+            save_data(HUBS_FILE, HUBS)
+
+            return {
+                "message": "Hub updated successfully",
+                "hub": hub,
+            }
+
+    raise HTTPException(
+        status_code=404,
+        detail="Hub not found",
+    )
 
 @app.post("/optimize")
 def run_optimization():
