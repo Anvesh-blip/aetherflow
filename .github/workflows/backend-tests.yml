@@ -31,3 +31,7 @@ jobs:
       - name: Check backend imports
         run: |
           python -c "from backend.app.main import app; print('AETHERFLOW backend loaded successfully')"
+      
+            - name: Run backend tests
+        run: |
+          python -m pytest backend/tests/ -v
