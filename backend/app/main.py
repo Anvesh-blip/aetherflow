@@ -2,7 +2,7 @@ import json
 from pathlib import Path
 from fastapi import FastAPI, HTTPException
 from typing import Literal
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 from backend.app.optimizer import optimize_assignments
 from backend.data.sample_data import (
@@ -34,25 +34,70 @@ def save_data(file_path, data):
 REQUESTS = load_data(REQUESTS_FILE, SAMPLE_REQUESTS)
 HUBS = load_data(HUBS_FILE, SAMPLE_HUBS)
 
+
+
 class RequestCreate(BaseModel):
-    id: str
+    id: str = Field(min_length=1)
     latitude: float = Field(ge=-90, le=90)
     longitude: float = Field(ge=-180, le=180)
     urgency: Literal["high", "medium", "low"]
     accessibility_required: bool = False
-    required_facilities: list[str] = []
-    preferred_facilities: list[str] = []
+    required_facilities: list[str] = Field(default_factory=list)
+    preferred_facilities: list[str] = Field(default_factory=list)
+
+    @field_validator("id")
+    @classmethod
+    def validate_id(cls, value):
+        value = value.strip()
+        if not value:
+            raise ValueError("Request ID cannot be empty")
+        return value
+    @field_validator(
+        "required_facilities",
+        "preferred_facilities",
+    )
+    @classmethod
+    def validate_facilities(cls, values):
+        values = [value.strip() for value in values]
+
+        if any(not value for value in values):
+            raise ValueError("Facility names cannot be empty")
+
+        return values
+
+
+
+
 
 
 class HubCreate(BaseModel):
-    id: str
-    name: str
+    id: str = Field(min_length=1)
+    name: str = Field(min_length=1)
     latitude: float = Field(ge=-90, le=90)
     longitude: float = Field(ge=-180, le=180)
     available_capacity: int = Field(ge=0)
     is_open: bool = True
     accessible: bool = False
-    facilities: list[str] = []
+    facilities: list[str] = Field(default_factory=list)
+
+    @field_validator("id", "name")
+    @classmethod
+    def validate_text_fields(cls, value):
+        value = value.strip()
+        if not value:
+            raise ValueError("This field cannot be empty")
+        return value
+    @field_validator("facilities")
+    @classmethod
+    def validate_facilities(cls, values):
+        values = [value.strip() for value in values]
+
+        if any(not value for value in values):
+            raise ValueError("Facility names cannot be empty")
+
+        return values
+
+
 
 class HubUpdate(BaseModel):
     is_open: bool | None = None

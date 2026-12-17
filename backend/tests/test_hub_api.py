@@ -72,3 +72,93 @@ def test_negative_capacity_returns_422():
     )
 
     assert response.status_code == 422
+
+
+def test_request_rejects_whitespace_id():
+    response = client.post(
+        "/requests",
+        json={
+            "id": "   ",
+            "latitude": 17.385,
+            "longitude": 78.4867,
+            "urgency": "high",
+            "required_facilities": ["water"],
+        },
+    )
+
+    assert response.status_code == 422
+
+
+def test_request_rejects_invalid_urgency():
+    response = client.post(
+        "/requests",
+        json={
+            "id": "REQ_TEST",
+            "latitude": 17.385,
+            "longitude": 78.4867,
+            "urgency": "urgent",
+        },
+    )
+
+    assert response.status_code == 422
+
+
+def test_hub_rejects_whitespace_name():
+    response = client.post(
+        "/hubs",
+        json={
+            "id": "HUB_TEST",
+            "name": "   ",
+            "latitude": 17.385,
+            "longitude": 78.4867,
+            "available_capacity": 2,
+        },
+    )
+
+    assert response.status_code == 422
+
+
+def test_hub_rejects_invalid_coordinates():
+    response = client.post(
+        "/hubs",
+        json={
+            "id": "HUB_TEST",
+            "name": "Test Hall",
+            "latitude": 100,
+            "longitude": 78.4867,
+            "available_capacity": 2,
+        },
+    )
+
+    assert response.status_code == 422
+
+
+def test_request_rejects_empty_facility_name():
+    response = client.post(
+        "/requests",
+        json={
+            "id": "REQ_TEST",
+            "latitude": 17.385,
+            "longitude": 78.4867,
+            "urgency": "high",
+            "required_facilities": ["water", "   "],
+        },
+    )
+
+    assert response.status_code == 422
+
+
+def test_hub_rejects_empty_facility_name():
+    response = client.post(
+        "/hubs",
+        json={
+            "id": "HUB_TEST",
+            "name": "Test Hall",
+            "latitude": 17.385,
+            "longitude": 78.4867,
+            "available_capacity": 2,
+            "facilities": ["seating", "   "],
+        },
+    )
+
+    assert response.status_code == 422
